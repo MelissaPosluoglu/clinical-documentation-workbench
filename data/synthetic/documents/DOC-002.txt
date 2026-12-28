@@ -1,0 +1,17 @@
+
+SYNTHETIC CLINICAL DOCUMENT
+
+Patient ID: PT-001
+Encounter ID: ENC-002
+Date: 2026-12-15
+
+Follow-up Progress Note
+
+Medical History:
+Type 2 diabetes mellitus remains documented.
+
+Current Medication:
+Metformin.
+
+Investigations:
+An HbA1c laboratory test was performed.
