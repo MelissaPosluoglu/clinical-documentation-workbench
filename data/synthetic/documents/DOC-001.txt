@@ -1,0 +1,17 @@
+
+SYNTHETIC CLINICAL DOCUMENT
+
+Patient ID: PT-001
+Encounter ID: ENC-001
+Date: 2026-12-01
+
+Clinical Progress Note
+
+Medical History:
+The patient has documented type 2 diabetes mellitus.
+
+Current Medication:
+Metformin 500 mg twice daily.
+
+Investigations:
+An HbA1c laboratory test was performed.

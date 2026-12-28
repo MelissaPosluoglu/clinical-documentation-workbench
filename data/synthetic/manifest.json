@@ -1,0 +1,40 @@
+
+{
+  "patients": [
+    {
+      "id": "PT-001",
+      "display_name": "Synthetic Patient 001",
+      "birth_date": "1980-05-12"
+    }
+  ],
+  "encounters": [
+    {
+      "id": "ENC-001",
+      "patient_id": "PT-001",
+      "encounter_date": "2026-12-01",
+      "encounter_type": "outpatient"
+    },
+    {
+      "id": "ENC-002",
+      "patient_id": "PT-001",
+      "encounter_date": "2026-12-15",
+      "encounter_type": "outpatient"
+    }
+  ],
+  "documents": [
+    {
+      "id": "DOC-001",
+      "encounter_id": "ENC-001",
+      "document_date": "2026-12-01",
+      "document_type": "progress_note",
+      "file": "documents/DOC-001.txt"
+    },
+    {
+      "id": "DOC-002",
+      "encounter_id": "ENC-002",
+      "document_date": "2026-12-15",
+      "document_type": "progress_note",
+      "file": "documents/DOC-002.txt"
+    }
+  ]
+}
