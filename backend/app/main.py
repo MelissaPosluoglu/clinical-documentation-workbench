@@ -2,6 +2,12 @@
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from typing import Annotated
+from typing import Literal
+
+from app.ollama_extractor import (
+    OllamaExtractor,
+    ExtractionProviderError,
+)
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from sqlalchemy import select, text
@@ -142,10 +148,24 @@ def get_document(document_id: str, session: DbSession):
 def extract_document(
     document_id: str,
     session: DbSession,
+    provider: Literal["rule-based", "ollama"] = "rule-based",
 ):
     document = get_document(document_id, session)
 
-    return RuleBasedExtractor().extract(document)
+    extractor = (
+        OllamaExtractor()
+        if provider == "ollama"
+        else RuleBasedExtractor()
+    )
+
+    try:
+        return extractor.extract(document)
+
+    except ExtractionProviderError as error:
+        raise HTTPException(
+            status_code=502,
+            detail=str(error),
+        ) from error
 
 def create_app(engine: Engine | None = None) -> FastAPI:
 

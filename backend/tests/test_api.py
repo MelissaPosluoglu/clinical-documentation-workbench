@@ -132,3 +132,36 @@ def test_extract_unknown_document(client):
     )
 
     assert response.status_code == 404
+
+
+
+def test_invalid_extraction_provider(client):
+    response = client.post(
+        "/api/documents/DOC-001/extract"
+        "?provider=unknown"
+    )
+
+    assert response.status_code == 422
+
+
+def test_ollama_provider_failure(client, monkeypatch):
+    from app.ollama_extractor import (
+        OllamaExtractor,
+        ExtractionProviderError,
+    )
+
+    def mock_extract(self, document):
+        raise ExtractionProviderError("Ollama unavailable")
+
+    monkeypatch.setattr(
+        OllamaExtractor,
+        "extract",
+        mock_extract,
+    )
+
+    response = client.post(
+        "/api/documents/DOC-001/extract"
+        "?provider=ollama"
+    )
+
+    assert response.status_code == 502
