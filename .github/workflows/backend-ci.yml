@@ -19,6 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    services:
+      postgres:
+        image: postgres:16
+
+        env:
+          POSTGRES_USER: clinical_admin
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: clinical_workbench
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U clinical_admin -d clinical_workbench"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://clinical_admin:ci-only-password@127.0.0.1:5432/clinical_workbench
+
     defaults:
       run:
         working-directory: backend
@@ -38,6 +59,29 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+
+      - name: Apply database migrations
+        run: python -m alembic upgrade head
+
+      - name: Seed PostgreSQL database
+        run: |
+          python -m app.seed_database
+          python -m app.seed_database
+
+      - name: Run PostgreSQL API smoke test
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from app.main import app
+
+          with TestClient(app) as client:
+              response = client.get("/api/patients")
+              assert response.status_code == 200
+              assert len(response.json()) == 1
+              assert response.json()[0]["id"] == "PT-001"
+
+          print("PostgreSQL API smoke test passed.")
+          PY
 
       - name: Run backend tests
         run: python -m pytest -v

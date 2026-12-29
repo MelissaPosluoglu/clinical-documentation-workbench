@@ -1,15 +1,16 @@
-
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, MANIFEST_PATH
+from app.main import create_app
+from app.seed_database import MANIFEST_PATH
 
 
 @pytest.fixture
-def client():
+def client(seeded_engine):
+    app = create_app(engine=seeded_engine)
+
     with TestClient(app) as test_client:
         yield test_client
-
 
 def test_health_check(client):
     response = client.get("/health")
