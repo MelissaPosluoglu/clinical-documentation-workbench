@@ -165,3 +165,37 @@ def test_ollama_provider_failure(client, monkeypatch):
     )
 
     assert response.status_code == 502
+
+
+def test_analyze_incomplete_document(client):
+    response = client.post(
+        "/api/documents/DOC-002/analyze"
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["validation"]["status"] == "review_required"
+    assert len(result["validation"]["issues"]) == 2
+
+
+def test_analyze_with_disabled_rules(client):
+    response = client.post(
+        "/api/documents/DOC-002/analyze",
+        json={
+            "check_missing_dosage": False,
+            "check_missing_frequency": False,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["validation"]["issues"] == []
+
+
+def test_analyze_unknown_document(client):
+    response = client.post(
+        "/api/documents/DOC-UNKNOWN/analyze"
+    )
+
+    assert response.status_code == 404
