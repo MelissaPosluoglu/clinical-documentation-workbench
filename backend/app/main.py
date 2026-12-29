@@ -1,130 +1,175 @@
 
+from collections.abc import Iterator
 from contextlib import asynccontextmanager
-from pathlib import Path
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from sqlalchemy import select, text
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.document_loader import (
-    ClinicalDataset,
-    load_synthetic_dataset,
+from app.database import create_database_engine
+from app.db_models import (
+    PatientRecord,
+    EncounterRecord,
+    ClinicalDocumentRecord,
 )
 from app.models import ClinicalDocument, Encounter, Patient
 
 
-MANIFEST_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "data"
-    / "synthetic"
-    / "manifest.json"
-)
+router = APIRouter()
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.dataset = load_synthetic_dataset(MANIFEST_PATH)
-    yield
+def get_session(request: Request) -> Iterator[Session]:
+    with request.app.state.session_factory() as session:
+        yield session
 
 
-app = FastAPI(
-    title="Clinical Documentation Workbench",
-    description="REST API for synthetic clinical documentation.",
-    version="0.1.0",
-    lifespan=lifespan,
-)
+DbSession = Annotated[Session, Depends(get_session)]
 
 
-def get_dataset(request: Request) -> ClinicalDataset:
-    return request.app.state.dataset
-
-
-@app.get("/health")
-def health_check() -> dict[str, str]:
+@router.get("/health")
+def health_check(session: DbSession):
+    session.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 
-@app.get("/api/patients", response_model=list[Patient])
-def list_patients(
-    dataset: ClinicalDataset = Depends(get_dataset),
-):
-    return dataset.patients
+@router.get("/api/patients", response_model=list[Patient])
+def list_patients(session: DbSession):
+    records = session.scalars(
+        select(PatientRecord).order_by(PatientRecord.id)
+    ).all()
+
+    return [
+        Patient.model_validate(record, from_attributes=True)
+        for record in records
+    ]
 
 
-@app.get("/api/patients/{patient_id}", response_model=Patient)
-def get_patient(
-    patient_id: str,
-    dataset: ClinicalDataset = Depends(get_dataset),
-):
-    for patient in dataset.patients:
-        if patient.id == patient_id:
-            return patient
+@router.get("/api/patients/{patient_id}", response_model=Patient)
+def get_patient(patient_id: str, session: DbSession):
+    record = session.get(PatientRecord, patient_id)
 
-    raise HTTPException(
-        status_code=404,
-        detail="Patient not found",
-    )
+    if record is None:
+        raise HTTPException(
+            status_code=404, detail="Patient not found"
+        )
+
+    return Patient.model_validate(record, from_attributes=True)
 
 
-@app.get(
+@router.get(
     "/api/patients/{patient_id}/encounters",
     response_model=list[Encounter],
 )
 def list_patient_encounters(
     patient_id: str,
-    dataset: ClinicalDataset = Depends(get_dataset),
+    session: DbSession,
 ):
-    if not any(
-        patient.id == patient_id
-        for patient in dataset.patients
-    ):
+    if session.get(PatientRecord, patient_id) is None:
         raise HTTPException(
-            status_code=404,
-            detail="Patient not found",
+            status_code=404, detail="Patient not found"
         )
 
+    records = session.scalars(
+        select(EncounterRecord)
+        .where(EncounterRecord.patient_id == patient_id)
+        .order_by(EncounterRecord.encounter_date, EncounterRecord.id)
+    ).all()
+
     return [
-        encounter
-        for encounter in dataset.encounters
-        if encounter.patient_id == patient_id
+        Encounter.model_validate(record, from_attributes=True)
+        for record in records
     ]
 
 
-@app.get(
+@router.get(
     "/api/encounters/{encounter_id}/documents",
     response_model=list[ClinicalDocument],
 )
 def list_encounter_documents(
     encounter_id: str,
-    dataset: ClinicalDataset = Depends(get_dataset),
+    session: DbSession,
 ):
-    if not any(
-        encounter.id == encounter_id
-        for encounter in dataset.encounters
-    ):
+    if session.get(EncounterRecord, encounter_id) is None:
         raise HTTPException(
-            status_code=404,
-            detail="Encounter not found",
+            status_code=404, detail="Encounter not found"
         )
 
+    records = session.scalars(
+        select(ClinicalDocumentRecord)
+        .where(
+            ClinicalDocumentRecord.encounter_id == encounter_id
+        )
+        .order_by(
+            ClinicalDocumentRecord.document_date,
+            ClinicalDocumentRecord.id,
+        )
+    ).all()
+
     return [
-        document
-        for document in dataset.documents
-        if document.encounter_id == encounter_id
+        ClinicalDocument.model_validate(
+            record, from_attributes=True
+        )
+        for record in records
     ]
 
 
-@app.get(
+@router.get(
     "/api/documents/{document_id}",
     response_model=ClinicalDocument,
 )
-def get_document(
-    document_id: str,
-    dataset: ClinicalDataset = Depends(get_dataset),
-):
-    for document in dataset.documents:
-        if document.id == document_id:
-            return document
-
-    raise HTTPException(
-        status_code=404,
-        detail="Document not found",
+def get_document(document_id: str, session: DbSession):
+    record = session.get(
+        ClinicalDocumentRecord, document_id
     )
+
+    if record is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found",
+        )
+
+    return ClinicalDocument.model_validate(
+        record, from_attributes=True
+    )
+
+
+def create_app(engine: Engine | None = None) -> FastAPI:
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        db_engine = (
+            engine
+            if engine is not None
+            else create_database_engine()
+        )
+
+        application.state.session_factory = sessionmaker(
+            bind=db_engine,
+            expire_on_commit=False,
+        )
+
+        try:
+            with db_engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+
+            yield
+
+        finally:
+            if engine is None:
+                db_engine.dispose()
+
+    application = FastAPI(
+        title="Clinical Documentation Workbench",
+        description="REST API for synthetic clinical documentation.",
+        version="0.2.0",
+        lifespan=lifespan,
+    )
+
+    application.include_router(router)
+
+    return application
+
+
+app = create_app()
