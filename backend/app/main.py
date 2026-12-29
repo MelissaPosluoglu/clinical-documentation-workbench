@@ -15,7 +15,8 @@ from app.db_models import (
     ClinicalDocumentRecord,
 )
 from app.models import ClinicalDocument, Encounter, Patient
-
+from app.extraction import RuleBasedExtractor
+from app.extraction_models import ExtractionResult
 
 router = APIRouter()
 
@@ -134,6 +135,17 @@ def get_document(document_id: str, session: DbSession):
         record, from_attributes=True
     )
 
+@router.post(
+    "/api/documents/{document_id}/extract",
+    response_model=ExtractionResult,
+)
+def extract_document(
+    document_id: str,
+    session: DbSession,
+):
+    document = get_document(document_id, session)
+
+    return RuleBasedExtractor().extract(document)
 
 def create_app(engine: Engine | None = None) -> FastAPI:
 

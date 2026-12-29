@@ -111,3 +111,24 @@ def test_unknown_resource(client, endpoint, expected_detail):
 
     assert response.status_code == 404
     assert response.json()["detail"] == expected_detail
+
+
+def test_extract_document(client):
+    response = client.post(
+        "/api/documents/DOC-001/extract"
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["document_id"] == "DOC-001"
+    assert len(result["entities"]) == 3
+
+
+def test_extract_unknown_document(client):
+    response = client.post(
+        "/api/documents/DOC-UNKNOWN/extract"
+    )
+
+    assert response.status_code == 404
