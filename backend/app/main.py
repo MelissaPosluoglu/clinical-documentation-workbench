@@ -29,6 +29,25 @@ from app.validation import (
     validate_extraction,
 )
 
+
+from app.db_models import AnalysisRunRecord
+from app.analysis_service import (
+    StoredAnalysis,
+    save_analysis,
+    serialize_analysis,
+)
+
+
+from app.review_service import (
+    ReviewRequest,
+    ReviewEvent,
+    ReviewState,
+    UnknownEntityError,
+    record_review,
+    list_review_events,
+    get_review_state,
+)
+
 router = APIRouter()
 
 
@@ -173,9 +192,10 @@ def extract_document(
         ) from error
 
 
+
 @router.post(
     "/api/documents/{document_id}/analyze",
-    response_model=AnalysisResult,
+    response_model=StoredAnalysis,
 )
 def analyze_document(
     document_id: str,
@@ -184,24 +204,135 @@ def analyze_document(
     config: ValidationConfig | None = None,
 ):
     document = get_document(document_id, session)
+    config = config or ValidationConfig()
 
     extraction = extract_document(
-        document_id,
-        session,
-        provider,
+        document_id, session, provider
     )
 
     validation = validate_extraction(
-        document,
-        extraction,
-        config,
+        document, extraction, config
     )
 
-    return AnalysisResult(
+    result = AnalysisResult(
         extraction=extraction,
         validation=validation,
     )
 
+    return save_analysis(
+        session, document, result, config
+    )
+
+
+@router.get(
+    "/api/documents/{document_id}/analyses",
+    response_model=list[StoredAnalysis],
+)
+def list_document_analyses(
+    document_id: str,
+    session: DbSession,
+):
+    get_document(document_id, session)
+
+    records = session.scalars(
+        select(AnalysisRunRecord)
+        .where(
+            AnalysisRunRecord.document_id == document_id
+        )
+        .order_by(
+            AnalysisRunRecord.created_at.desc(),
+            AnalysisRunRecord.id.desc(),
+        )
+    ).all()
+
+    return [
+        serialize_analysis(record)
+        for record in records
+    ]
+
+
+@router.get(
+    "/api/analyses/{run_id}",
+    response_model=StoredAnalysis,
+)
+def get_analysis(
+    run_id: str,
+    session: DbSession,
+):
+    record = session.get(AnalysisRunRecord, run_id)
+
+    if record is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Analysis not found",
+        )
+
+    return serialize_analysis(record)
+
+
+
+@router.post(
+    "/api/analyses/{run_id}/reviews",
+    response_model=ReviewEvent,
+    status_code=201,
+)
+def create_review(
+    run_id: str,
+    review: ReviewRequest,
+    session: DbSession,
+):
+    analysis = get_analysis(run_id, session)
+
+    try:
+        return record_review(
+            session,
+            analysis,
+            review,
+        )
+
+    except UnknownEntityError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error),
+        ) from error
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
+
+
+@router.get(
+    "/api/analyses/{run_id}/reviews",
+    response_model=list[ReviewEvent],
+)
+def list_analysis_reviews(
+    run_id: str,
+    session: DbSession,
+):
+    get_analysis(run_id, session)
+
+    return list_review_events(
+        session,
+        run_id,
+    )
+
+
+@router.get(
+    "/api/analyses/{run_id}/review-state",
+    response_model=ReviewState,
+)
+def read_review_state(
+    run_id: str,
+    session: DbSession,
+):
+    analysis = get_analysis(run_id, session)
+
+    return get_review_state(
+        session,
+        analysis,
+    )
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:

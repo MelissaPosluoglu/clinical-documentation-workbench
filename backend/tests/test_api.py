@@ -199,3 +199,277 @@ def test_analyze_unknown_document(client):
     )
 
     assert response.status_code == 404
+
+def test_analysis_persistence(client):
+    response = client.post(
+        "/api/documents/DOC-001/analyze"
+    )
+
+    assert response.status_code == 200
+
+    analysis = response.json()
+
+    assert analysis["run_id"]
+    assert analysis["created_at"]
+
+    stored = client.get(
+        f"/api/analyses/{analysis['run_id']}"
+    )
+
+    assert stored.status_code == 200
+    assert stored.json() == analysis
+
+
+def test_multiple_analysis_runs(client):
+    endpoint = "/api/documents/DOC-001/analyze"
+
+    first = client.post(endpoint)
+    second = client.post(endpoint)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+
+    assert (
+        first.json()["run_id"]
+        != second.json()["run_id"]
+    )
+
+    response = client.get(
+        "/api/documents/DOC-001/analyses"
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_analysis_preserves_document_snapshot(client):
+    response = client.post(
+        "/api/documents/DOC-001/analyze"
+    )
+
+    assert response.status_code == 200
+
+    original = client.get(
+        "/api/documents/DOC-001"
+    ).json()
+
+    assert response.json()["document"] == original
+
+
+def test_unknown_analysis(client):
+    response = client.get(
+        "/api/analyses/unknown"
+    )
+
+    assert response.status_code == 404
+
+
+def test_list_analyses_unknown_document(client):
+    response = client.get(
+        "/api/documents/DOC-UNKNOWN/analyses"
+    )
+
+    assert response.status_code == 404
+
+
+def create_test_analysis(client):
+    response = client.post(
+        "/api/documents/DOC-001/analyze"
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_review_pending(client):
+    analysis = create_test_analysis(client)
+
+    response = client.get(
+        f"/api/analyses/{analysis['run_id']}/review-state"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "pending"
+    assert response.json()["reviewed_count"] == 0
+
+
+def test_confirm_entity(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": entity["id"],
+            "reviewer": "Demo Reviewer",
+            "decision": "confirmed",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["decision"] == "confirmed"
+    assert response.json()["effective_entity"] == entity
+
+
+def test_review_completed(client):
+    analysis = create_test_analysis(client)
+    run_id = analysis["run_id"]
+
+    for entity in analysis["extraction"]["entities"]:
+        response = client.post(
+            f"/api/analyses/{run_id}/reviews",
+            json={
+                "entity_id": entity["id"],
+                "reviewer": "Demo Reviewer",
+                "decision": "confirmed",
+            },
+        )
+
+        assert response.status_code == 201
+
+    state = client.get(
+        f"/api/analyses/{run_id}/review-state"
+    ).json()
+
+    assert state["status"] == "completed"
+    assert state["reviewed_count"] == state["total_entities"]
+
+
+def test_reject_entity(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": entity["id"],
+            "reviewer": "Demo Reviewer",
+            "decision": "rejected",
+            "comment": "Rejected for demonstration.",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["decision"] == "rejected"
+    assert response.json()["effective_entity"] is None
+
+
+def test_correct_entity(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+
+    corrected = dict(entity)
+    corrected["name"] = entity["name"].upper()
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": entity["id"],
+            "reviewer": "Demo Reviewer",
+            "decision": "corrected",
+            "corrected_entity": corrected,
+            "comment": "Normalize capitalization.",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["effective_entity"] == corrected
+
+    original = client.get(
+        f"/api/analyses/{analysis['run_id']}"
+    ).json()
+
+    assert original["extraction"]["entities"][0] == entity
+
+
+def test_review_history(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+    run_id = analysis["run_id"]
+
+    for decision in ["confirmed", "rejected"]:
+        response = client.post(
+            f"/api/analyses/{run_id}/reviews",
+            json={
+                "entity_id": entity["id"],
+                "reviewer": "Demo Reviewer",
+                "decision": decision,
+                "comment": "Review history test.",
+            },
+        )
+        assert response.status_code == 201
+
+    history = client.get(
+        f"/api/analyses/{run_id}/reviews"
+    ).json()
+
+    assert len(history) == 2
+    assert history[0]["decision"] == "confirmed"
+    assert history[1]["decision"] == "rejected"
+
+    state = client.get(
+        f"/api/analyses/{run_id}/review-state"
+    ).json()
+
+    assert state["items"][0]["status"] == "rejected"
+    assert state["reviewed_count"] == 1
+
+
+def test_reject_unsupported_correction(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+
+    corrected = dict(entity)
+    corrected["name"] = "Unsupported clinical statement"
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": entity["id"],
+            "reviewer": "Demo Reviewer",
+            "decision": "corrected",
+            "corrected_entity": corrected,
+            "comment": "Invalid evidence test.",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_correction_requires_entity(client):
+    analysis = create_test_analysis(client)
+    entity = analysis["extraction"]["entities"][0]
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": entity["id"],
+            "reviewer": "Demo Reviewer",
+            "decision": "corrected",
+            "comment": "Missing correction.",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_review_unknown_entity(client):
+    analysis = create_test_analysis(client)
+
+    response = client.post(
+        f"/api/analyses/{analysis['run_id']}/reviews",
+        json={
+            "entity_id": "UNKNOWN",
+            "reviewer": "Demo Reviewer",
+            "decision": "confirmed",
+        },
+    )
+
+    assert response.status_code == 404
+
+
+def test_review_unknown_analysis(client):
+    response = client.get(
+        "/api/analyses/UNKNOWN/reviews"
+    )
+
+    assert response.status_code == 404
