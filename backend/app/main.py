@@ -23,6 +23,11 @@ from app.db_models import (
 from app.models import ClinicalDocument, Encounter, Patient
 from app.extraction import RuleBasedExtractor
 from app.extraction_models import ExtractionResult
+from app.validation import (
+    AnalysisResult,
+    ValidationConfig,
+    validate_extraction,
+)
 
 router = APIRouter()
 
@@ -166,6 +171,38 @@ def extract_document(
             status_code=502,
             detail=str(error),
         ) from error
+
+
+@router.post(
+    "/api/documents/{document_id}/analyze",
+    response_model=AnalysisResult,
+)
+def analyze_document(
+    document_id: str,
+    session: DbSession,
+    provider: Literal["rule-based", "ollama"] = "rule-based",
+    config: ValidationConfig | None = None,
+):
+    document = get_document(document_id, session)
+
+    extraction = extract_document(
+        document_id,
+        session,
+        provider,
+    )
+
+    validation = validate_extraction(
+        document,
+        extraction,
+        config,
+    )
+
+    return AnalysisResult(
+        extraction=extraction,
+        validation=validation,
+    )
+
+
 
 def create_app(engine: Engine | None = None) -> FastAPI:
 
