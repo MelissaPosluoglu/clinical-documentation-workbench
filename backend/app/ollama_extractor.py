@@ -119,6 +119,11 @@ class OllamaExtractor:
         self.model = model or os.getenv(
             "OLLAMA_MODEL", "llama3.2:3b"
         )
+        self.base_url = os.getenv(
+            "OLLAMA_BASE_URL",
+            "http://127.0.0.1:11434",
+        ).rstrip("/")
+
 
     def extract(
         self,
@@ -129,7 +134,7 @@ class OllamaExtractor:
 
         try:
             response = httpx.post(
-                "http://127.0.0.1:11434/api/chat",
+                f"{self.base_url}/api/chat",
                 json={
                     "model": self.model,
                     "stream": False,

@@ -1,0 +1,49 @@
+name: Docker Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Docker Integration Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      POSTGRES_PASSWORD: ci-only-password
+      CLINICAL_HTTP_PORT: "8082"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build and start services
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Run Docker integration checks
+        run: python scripts/docker_smoke_test.py
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+
+      - name: Clean up CI containers
+        if: always()
+        run: docker compose down --volumes
