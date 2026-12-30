@@ -156,7 +156,7 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
   const [evidence, setEvidence] = useState<EvidenceSpan[]>([])
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
-  const [exporting, setExporting] = useState(false)
+  const [exporting, setExporting] = useState<'report' | 'fhir' | null>(null)
   const [error, setError] = useState('')
 
   const analysis = runs.find(run => run.run_id === runId)
@@ -198,40 +198,54 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
     }
   }
 
-  async function exportReport() {
-    if (!analysis) return
+  async function exportReport(format: 'report' | 'fhir') {
+    if (!analysis || exporting) return
 
-    setExporting(true)
+    setExporting(format)
     setError('')
 
     try {
-      const [reviewState, reviews] = await Promise.all([
-        api.reviewState(analysis.run_id),
-        api.reviews(analysis.run_id),
-      ])
+      let payload: unknown
 
-      const report = {
-        synthetic_data_only: true,
-        analysis,
-        review_state: reviewState,
-        audit_history: reviews,
+      if (format === 'fhir') {
+        payload = await api.fhir(analysis.run_id)
+      } else {
+        const [reviewState, reviews] = await Promise.all([
+          api.reviewState(analysis.run_id),
+          api.reviews(analysis.run_id),
+        ])
+
+        payload = {
+          synthetic_data_only: true,
+          analysis,
+          review_state: reviewState,
+          audit_history: reviews,
+        }
       }
 
+      const mimeType = format === 'fhir'
+        ? 'application/fhir+json'
+        : 'application/json'
+
+      const suffix = format === 'fhir'
+        ? 'fhir-r4-bundle'
+        : 'review-report'
+
       const url = URL.createObjectURL(new Blob(
-        [JSON.stringify(report, null, 2)],
-        { type: 'application/json' },
+        [JSON.stringify(payload, null, 2)],
+        { type: mimeType },
       ))
 
       const anchor = window.document.createElement('a')
       anchor.href = url
-      anchor.download = `${document.id}-review-report.json`
+      anchor.download = `${document.id}-${suffix}.json`
       anchor.click()
 
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
     } finally {
-      setExporting(false)
+      setExporting(null)
     }
   }
 
@@ -258,12 +272,21 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
           </div>
         )}
 
-        <button className="button secondary"
-          disabled={!analysis || exporting}
-          onClick={exportReport}>
-          <ArrowDownToLine size={17} />
-          {exporting ? 'Exporting...' : 'Export report'}
-        </button>
+        <div className="export-actions">
+          <button className="button secondary"
+            disabled={!analysis || exporting !== null}
+            onClick={() => void exportReport('report')}>
+            <ArrowDownToLine size={17} />
+            {exporting === 'report' ? 'Exporting...' : 'Export report'}
+          </button>
+
+          <button className="button primary"
+            disabled={!analysis || exporting !== null}
+            onClick={() => void exportReport('fhir')}>
+            <ArrowDownToLine size={17} />
+            {exporting === 'fhir' ? 'Exporting...' : 'Export FHIR'}
+          </button>
+        </div>
       </div>
 
       <section className="analysis-toolbar">

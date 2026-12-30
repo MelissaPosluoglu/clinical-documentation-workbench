@@ -1019,3 +1019,19 @@ progress {
     margin-right: -12px;
   }
 }
+
+/* Export actions */
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 850px) {
+  .export-actions {
+    margin-left: 0;
+  }
+}

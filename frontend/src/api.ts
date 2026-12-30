@@ -224,6 +224,11 @@ export const api = {
       `/api/analyses/${id(runId)}/review-state`,
     ),
 
+  fhir: (runId: string) =>
+    request<Record<string, unknown>>(
+      `/api/analyses/${id(runId)}/fhir`,
+    ),
+
   submitReview: (
     runId: string,
     review: ReviewRequest,
