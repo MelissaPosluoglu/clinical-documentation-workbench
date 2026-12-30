@@ -1,0 +1,59 @@
+﻿:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #24362d;
+  background: #e5d7c6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --background: #e5d7c6;
+  --forest: #486958;
+  --sage: #c9d2be;
+  --sage-light: #dce3d3;
+  --ivory: #f6f0e5;
+  --linen: #ebdfcf;
+  --surface: #f6f0e5;
+  --border: #c5b8a6;
+  --text: #24362d;
+  --muted: #59645b;
+  --accent: #35677e;
+  --accent-light: #dce7eb;
+  --terracotta: #ac7455;
+  --warning: #864e32;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--text);
+  background: var(--sage);
+}
