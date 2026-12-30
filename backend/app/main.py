@@ -416,7 +416,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     application = FastAPI(
         title="Clinical Documentation Workbench",
         description="REST API for synthetic clinical documentation.",
-        version="0.2.0",
+        version="1.0.0",
         lifespan=lifespan,
     )
 
