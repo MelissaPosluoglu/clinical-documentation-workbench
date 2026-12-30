@@ -1035,3 +1035,33 @@ progress {
     margin-left: 0;
   }
 }
+
+.public-demo-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 32px;
+  background: var(--sage);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.public-demo-notice div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.public-demo-notice strong {
+  color: var(--forest);
+}
+
+.public-demo-notice a {
+  font-weight: 600;
+  color: var(--forest);
+  text-underline-offset: 3px;
+}

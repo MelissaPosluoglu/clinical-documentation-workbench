@@ -1,3 +1,5 @@
+import { demoApi, isDemoMode } from './demo-api'
+
 export interface Patient {
   id: string
   display_name: string
@@ -164,7 +166,7 @@ async function request<T>(
 
 const id = encodeURIComponent
 
-export const api = {
+const serverApi = {
   health: () =>
     request<{ status: string }>('/health'),
 
@@ -241,3 +243,5 @@ export const api = {
       },
     ),
 }
+
+export const api: typeof serverApi = isDemoMode ? demoApi : serverApi
