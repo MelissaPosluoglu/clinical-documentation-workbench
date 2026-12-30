@@ -1,0 +1,434 @@
+{
+  "provider": "ollama:llama3.2:3b",
+  "synthetic_data_only": true,
+  "summary": {
+    "case_count": 6,
+    "failed_cases": 1,
+    "tp": 9,
+    "fp": 2,
+    "fn": 5,
+    "precision": 0.8182,
+    "recall": 0.6429,
+    "f1": 0.72,
+    "strict_evidence_matches": 9,
+    "strict_evidence_match_rate": 1.0,
+    "exact_document_matches": 4,
+    "total_duration_seconds": 129.1926
+  },
+  "cases": [
+    {
+      "case_id": "EVAL-001",
+      "description": "Complete structured clinical note",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "strict_evidence_matches": 3,
+      "duration_seconds": 39.9554,
+      "error": null,
+      "exact_document_match": true,
+      "expected": [
+        {
+          "id": "EVAL-001:gold:0",
+          "category": "diagnosis",
+          "name": "hypertension",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 57,
+            "quote": "The patient has documented hypertension."
+          }
+        },
+        {
+          "id": "EVAL-001:gold:1",
+          "category": "medication",
+          "name": "Amlodipine",
+          "assertion": "affirmed",
+          "dosage": "5 mg",
+          "frequency": "once daily",
+          "evidence": {
+            "start": 78,
+            "end": 105,
+            "quote": "Amlodipine 5 mg once daily."
+          }
+        },
+        {
+          "id": "EVAL-001:gold:2",
+          "category": "investigation",
+          "name": "ECG",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 122,
+            "end": 143,
+            "quote": "An ECG was performed."
+          }
+        }
+      ],
+      "predicted": [
+        {
+          "id": "EVAL-001:diagnosis:17:0",
+          "category": "diagnosis",
+          "name": "hypertension",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 57,
+            "quote": "The patient has documented hypertension."
+          }
+        },
+        {
+          "id": "EVAL-001:medication:78:1",
+          "category": "medication",
+          "name": "Amlodipine",
+          "assertion": "affirmed",
+          "dosage": "5 mg",
+          "frequency": "once daily",
+          "evidence": {
+            "start": 78,
+            "end": 105,
+            "quote": "Amlodipine 5 mg once daily."
+          }
+        },
+        {
+          "id": "EVAL-001:investigation:122:2",
+          "category": "investigation",
+          "name": "ECG",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 122,
+            "end": 143,
+            "quote": "An ECG was performed."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "EVAL-002",
+      "description": "Negation and missing medication details",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "strict_evidence_matches": 3,
+      "duration_seconds": 26.198,
+      "error": null,
+      "exact_document_match": true,
+      "expected": [
+        {
+          "id": "EVAL-002:gold:0",
+          "category": "diagnosis",
+          "name": "pneumonia",
+          "assertion": "negated",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 42,
+            "quote": "No evidence of pneumonia."
+          }
+        },
+        {
+          "id": "EVAL-002:gold:1",
+          "category": "medication",
+          "name": "Metformin",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 63,
+            "end": 73,
+            "quote": "Metformin."
+          }
+        },
+        {
+          "id": "EVAL-002:gold:2",
+          "category": "investigation",
+          "name": "chest X-ray",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 90,
+            "end": 118,
+            "quote": "A chest X-ray was performed."
+          }
+        }
+      ],
+      "predicted": [
+        {
+          "id": "EVAL-002:diagnosis:17:0",
+          "category": "diagnosis",
+          "name": "pneumonia",
+          "assertion": "negated",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 42,
+            "quote": "No evidence of pneumonia."
+          }
+        },
+        {
+          "id": "EVAL-002:medication:63:1",
+          "category": "medication",
+          "name": "Metformin",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 63,
+            "end": 73,
+            "quote": "Metformin."
+          }
+        },
+        {
+          "id": "EVAL-002:investigation:90:2",
+          "category": "investigation",
+          "name": "chest X-ray",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 90,
+            "end": 118,
+            "quote": "A chest X-ray was performed."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "EVAL-003",
+      "description": "Uncertain and historical statements",
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "strict_evidence_matches": 0,
+      "duration_seconds": 11.0069,
+      "error": null,
+      "exact_document_match": false,
+      "expected": [
+        {
+          "id": "EVAL-003:gold:0",
+          "category": "diagnosis",
+          "name": "pneumonia",
+          "assertion": "uncertain",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 36,
+            "quote": "Possible pneumonia."
+          }
+        },
+        {
+          "id": "EVAL-003:gold:1",
+          "category": "diagnosis",
+          "name": "hypertension",
+          "assertion": "historical",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 37,
+            "end": 61,
+            "quote": "History of hypertension."
+          }
+        }
+      ],
+      "predicted": [
+        {
+          "id": "EVAL-003:diagnosis:17:0",
+          "category": "diagnosis",
+          "name": "pneumonia",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 36,
+            "quote": "Possible pneumonia."
+          }
+        },
+        {
+          "id": "EVAL-003:diagnosis:37:1",
+          "category": "diagnosis",
+          "name": "hypertension",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 37,
+            "end": 61,
+            "quote": "History of hypertension."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "EVAL-004",
+      "description": "Clinical terminology outside baseline vocabulary",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "strict_evidence_matches": 3,
+      "duration_seconds": 18.4974,
+      "error": null,
+      "exact_document_match": true,
+      "expected": [
+        {
+          "id": "EVAL-004:gold:0",
+          "category": "diagnosis",
+          "name": "Asthma",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 43,
+            "quote": "Asthma remains documented."
+          }
+        },
+        {
+          "id": "EVAL-004:gold:1",
+          "category": "medication",
+          "name": "Salbutamol",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 64,
+            "end": 75,
+            "quote": "Salbutamol."
+          }
+        },
+        {
+          "id": "EVAL-004:gold:2",
+          "category": "investigation",
+          "name": "Spirometry",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 92,
+            "end": 117,
+            "quote": "Spirometry was performed."
+          }
+        }
+      ],
+      "predicted": [
+        {
+          "id": "EVAL-004:diagnosis:17:0",
+          "category": "diagnosis",
+          "name": "Asthma",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 17,
+            "end": 43,
+            "quote": "Asthma remains documented."
+          }
+        },
+        {
+          "id": "EVAL-004:medication:64:1",
+          "category": "medication",
+          "name": "Salbutamol",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 64,
+            "end": 75,
+            "quote": "Salbutamol."
+          }
+        },
+        {
+          "id": "EVAL-004:investigation:92:2",
+          "category": "investigation",
+          "name": "Spirometry",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 92,
+            "end": 117,
+            "quote": "Spirometry was performed."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "EVAL-005",
+      "description": "Alternative clinical section headings",
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "strict_evidence_matches": 0,
+      "duration_seconds": 32.3102,
+      "error": "Ollama returned invalid or unsupported evidence.",
+      "exact_document_match": false,
+      "expected": [
+        {
+          "id": "EVAL-005:gold:0",
+          "category": "diagnosis",
+          "name": "hypertension",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 12,
+            "end": 52,
+            "quote": "The patient has documented hypertension."
+          }
+        },
+        {
+          "id": "EVAL-005:gold:1",
+          "category": "medication",
+          "name": "Metformin",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 66,
+            "end": 76,
+            "quote": "Metformin."
+          }
+        },
+        {
+          "id": "EVAL-005:gold:2",
+          "category": "investigation",
+          "name": "ECG",
+          "assertion": "affirmed",
+          "dosage": null,
+          "frequency": null,
+          "evidence": {
+            "start": 84,
+            "end": 105,
+            "quote": "An ECG was performed."
+          }
+        }
+      ],
+      "predicted": []
+    },
+    {
+      "case_id": "EVAL-006",
+      "description": "Administrative note without clinical entities",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "strict_evidence_matches": 0,
+      "duration_seconds": 1.2247,
+      "error": null,
+      "exact_document_match": true,
+      "expected": [],
+      "predicted": []
+    }
+  ],
+  "dataset_sha256": "e06bf50c70fd226ee98baeb06d18d61b60d5072e150c731144af3bf61936e77e",
+  "generated_at": "2026-12-30T12:59:16.714795+00:00"
+}
