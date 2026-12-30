@@ -225,10 +225,16 @@ def get_review_state(
     analysis: StoredAnalysis,
 ) -> ReviewState:
 
-    events = list_review_events(
-        session,
-        analysis.run_id,
+    return build_review_state(
+        analysis,
+        list_review_events(session, analysis.run_id),
     )
+
+
+def build_review_state(
+    analysis: StoredAnalysis,
+    events: list[ReviewEvent],
+) -> ReviewState:
 
     latest = {
         event.entity_id: event

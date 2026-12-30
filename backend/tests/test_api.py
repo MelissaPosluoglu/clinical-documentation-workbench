@@ -473,3 +473,151 @@ def test_review_unknown_analysis(client):
     )
 
     assert response.status_code == 404
+
+
+def test_fhir_export_bundle(client):
+    from base64 import b64decode
+
+    analysis = create_test_analysis(client)
+    run_id = analysis["run_id"]
+
+    response = client.get(
+        f"/api/analyses/{run_id}/fhir"
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(
+        "application/fhir+json"
+    )
+
+    bundle = response.json()
+
+    assert bundle["resourceType"] == "Bundle"
+    assert bundle["type"] == "collection"
+    assert len(bundle["entry"]) == 4
+
+    entries = {
+        entry["fullUrl"]: entry["resource"]
+        for entry in bundle["entry"]
+    }
+
+    assert len(entries) == 4
+
+    patient = next(
+        resource for resource in entries.values()
+        if resource["resourceType"] == "Patient"
+    )
+
+    encounter = next(
+        resource for resource in entries.values()
+        if resource["resourceType"] == "Encounter"
+    )
+
+    documents = [
+        resource for resource in entries.values()
+        if resource["resourceType"] == "DocumentReference"
+    ]
+
+    assert patient["identifier"][0]["value"] == "PT-001"
+    assert encounter["class"]["code"] == "AMB"
+
+    assert encounter["subject"]["reference"] in entries
+
+    assert (
+        entries[encounter["subject"]["reference"]]
+        == patient
+    )
+
+    assert len(documents) == 2
+
+    for document in documents:
+        assert document["subject"]["reference"] in entries
+
+        encounter_reference = (
+            document["context"]["encounter"][0]["reference"]
+        )
+
+        assert entries[encounter_reference] == encounter
+
+    source = next(
+        document for document in documents
+        if document["content"][0]["attachment"][
+            "contentType"
+        ].startswith("text/plain")
+    )
+
+    decoded = b64decode(
+        source["content"][0]["attachment"]["data"]
+    ).decode("utf-8")
+
+    assert decoded == analysis["document"]["source_text"]
+
+
+def test_fhir_export_review_history(client):
+    import json
+    from base64 import b64decode
+
+    analysis = create_test_analysis(client)
+    run_id = analysis["run_id"]
+    entity = analysis["extraction"]["entities"][0]
+
+    for decision in ["confirmed", "rejected"]:
+        response = client.post(
+            f"/api/analyses/{run_id}/reviews",
+            json={
+                "entity_id": entity["id"],
+                "reviewer": "Demo Reviewer",
+                "decision": decision,
+                "comment": "FHIR export test.",
+            },
+        )
+
+        assert response.status_code == 201
+
+    response = client.get(
+        f"/api/analyses/{run_id}/fhir"
+    )
+
+    assert response.status_code == 200
+
+    bundle = response.json()
+
+    report = next(
+        entry["resource"]
+        for entry in bundle["entry"]
+        if entry["resource"]["resourceType"]
+        == "DocumentReference"
+        and entry["resource"]["content"][0]["attachment"][
+            "contentType"
+        ] == "application/json"
+    )
+
+    decoded = json.loads(
+        b64decode(
+            report["content"][0]["attachment"]["data"]
+        )
+    )
+
+    assert decoded["synthetic_data_only"] is True
+    assert decoded["analysis"]["run_id"] == run_id
+    assert len(decoded["audit_history"]) == 2
+
+    assert (
+        decoded["review_state"]["items"][0]["status"]
+        == "rejected"
+    )
+
+    assert decoded["review_state"]["reviewed_count"] == 1
+
+    assert (
+        decoded["analysis"]["extraction"]["entities"][0]
+        == entity
+    )
+
+
+def test_fhir_export_unknown_analysis(client):
+    response = client.get(
+        "/api/analyses/UNKNOWN/fhir"
+    )
+
+    assert response.status_code == 404

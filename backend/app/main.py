@@ -10,6 +10,10 @@ from app.ollama_extractor import (
 )
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from app.fhir_export import build_fhir_bundle
+from app.review_service import build_review_state
+
 from sqlalchemy import select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -332,6 +336,55 @@ def read_review_state(
     return get_review_state(
         session,
         analysis,
+    )
+
+
+
+
+class FHIRResponse(JSONResponse):
+    media_type = "application/fhir+json"
+
+
+@router.get(
+    "/api/analyses/{run_id}/fhir",
+    response_class=FHIRResponse,
+    tags=["FHIR"],
+)
+def export_fhir(run_id: str, session: DbSession):
+    analysis = get_analysis(run_id, session)
+
+    encounter_record = session.get(
+        EncounterRecord,
+        analysis.document.encounter_id,
+    )
+
+    if encounter_record is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Analysis encounter is unavailable.",
+        )
+
+    encounter = Encounter.model_validate(
+        encounter_record,
+        from_attributes=True,
+    )
+
+    patient = get_patient(encounter.patient_id, session)
+
+    events = list_review_events(session, run_id)
+    review_state = build_review_state(analysis, events)
+
+    bundle = build_fhir_bundle(
+        patient,
+        encounter,
+        analysis,
+        review_state,
+        events,
+    )
+
+    return FHIRResponse(
+        content=bundle,
+        headers={"Cache-Control": "no-store"},
     )
 
 
