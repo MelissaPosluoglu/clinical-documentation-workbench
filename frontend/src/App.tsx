@@ -11,6 +11,7 @@ import type {
   Patient, Provider, StoredAnalysis, ValidationConfig,
 } from './api'
 import ReviewPanel from './ReviewPanel'
+import { isDemoMode } from './demo-api'
 import './App.css'
 
 type EncounterGroup = {
@@ -281,10 +282,11 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
           </button>
 
           <button className="button primary"
-            disabled={!analysis || exporting !== null}
+            disabled={isDemoMode || !analysis || exporting !== null}
+            title={isDemoMode ? 'Available in the full local application' : undefined}
             onClick={() => void exportReport('fhir')}>
             <ArrowDownToLine size={17} />
-            {exporting === 'fhir' ? 'Exporting...' : 'Export FHIR'}
+            {isDemoMode ? 'FHIR (local only)' : exporting === 'fhir' ? 'Exporting...' : 'Export FHIR'}
           </button>
         </div>
       </div>
@@ -294,8 +296,8 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
           <label>Analysis provider
             <select disabled={running} value={provider}
               onChange={e => setProvider(e.target.value as Provider)}>
-              <option value="rule-based">Rule-based baseline</option>
-              <option value="ollama">Local LLM - Ollama</option>
+              <option value="rule-based">{isDemoMode ? "Recorded rule-based results" : "Rule-based baseline"}</option>
+              <option value="ollama" disabled={isDemoMode}>Local LLM - Ollama{isDemoMode ? " (local only)" : ""}</option>
             </select>
           </label>
           <label>Saved analysis
@@ -316,7 +318,7 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
           <button className="button primary" disabled={running || loading}
             onClick={analyze}>
             <Play size={16} />
-            {running ? 'Analyzing...' : 'Run analysis'}
+            {running ? 'Processing...' : isDemoMode ? 'Load example' : 'Run analysis'}
           </button>
         </div>
 
@@ -339,7 +341,7 @@ function DocumentWorkspace({ document }: { document: ClinicalDocument }) {
 
         {running && (
           <p className="small muted" role="status">
-            Processing the document. Local LLM analysis can take several minutes.
+            {isDemoMode ? 'Loading recorded analysis results.' : 'Processing the document. Local LLM analysis can take several minutes.'}
           </p>
         )}
       </section>
@@ -533,6 +535,17 @@ export default function App() {
           <span className="demo-badge"><Activity size={14} /> Synthetic data only</span>
         </div>
       </header>
+
+      {isDemoMode && (
+        <aside className="public-demo-notice">
+          <div>
+            <strong>Interactive public demo</strong>
+            <span>Recorded backend results. Reviews reset on reload. Live LLM and FHIR export require the local application.</span>
+          </div>
+          <a href="https://github.com/MelissaPosluoglu/clinical-documentation-workbench"
+             target="_blank" rel="noreferrer">View full project</a>
+        </aside>
+      )}
 
       {error && (
         <div className="global-error">

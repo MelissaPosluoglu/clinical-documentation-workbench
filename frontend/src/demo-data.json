@@ -1,0 +1,1075 @@
+{
+  "dataset": {
+    "patients": [
+      {
+        "id": "PT-001",
+        "display_name": "Synthetic Patient 001",
+        "birth_date": "1980-05-12"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ENC-001",
+        "patient_id": "PT-001",
+        "encounter_date": "2026-12-01",
+        "encounter_type": "outpatient"
+      },
+      {
+        "id": "ENC-002",
+        "patient_id": "PT-001",
+        "encounter_date": "2026-12-15",
+        "encounter_type": "outpatient"
+      }
+    ],
+    "documents": [
+      {
+        "id": "DOC-001",
+        "encounter_id": "ENC-001",
+        "document_date": "2026-12-01",
+        "document_type": "progress_note",
+        "source_text": "\r\nSYNTHETIC CLINICAL DOCUMENT\r\n\r\nPatient ID: PT-001\r\nEncounter ID: ENC-001\r\nDate: 2026-12-01\r\n\r\nClinical Progress Note\r\n\r\nMedical History:\r\nThe patient has documented type 2 diabetes mellitus.\r\n\r\nCurrent Medication:\r\nMetformin 500 mg twice daily.\r\n\r\nInvestigations:\r\nAn HbA1c laboratory test was performed."
+      },
+      {
+        "id": "DOC-002",
+        "encounter_id": "ENC-002",
+        "document_date": "2026-12-15",
+        "document_type": "progress_note",
+        "source_text": "\r\nSYNTHETIC CLINICAL DOCUMENT\r\n\r\nPatient ID: PT-001\r\nEncounter ID: ENC-002\r\nDate: 2026-12-15\r\n\r\nFollow-up Progress Note\r\n\r\nMedical History:\r\nType 2 diabetes mellitus remains documented.\r\n\r\nCurrent Medication:\r\nMetformin.\r\n\r\nInvestigations:\r\nAn HbA1c laboratory test was performed."
+      }
+    ]
+  },
+  "flags": [
+    "check_missing_dosage",
+    "check_missing_frequency",
+    "check_uncertain_assertions",
+    "check_conflicting_assertions",
+    "check_empty_extraction"
+  ],
+  "default_config": {
+    "check_missing_dosage": true,
+    "check_missing_frequency": true,
+    "check_uncertain_assertions": true,
+    "check_conflicting_assertions": true,
+    "check_empty_extraction": true
+  },
+  "records": {
+    "DOC-001": {
+      "extraction": {
+        "document_id": "DOC-001",
+        "extractor": "rule-based-v1",
+        "entities": [
+          {
+            "id": "DOC-001:diagnosis:140",
+            "category": "diagnosis",
+            "name": "type 2 diabetes mellitus",
+            "assertion": "affirmed",
+            "dosage": null,
+            "frequency": null,
+            "evidence": {
+              "start": 140,
+              "end": 192,
+              "quote": "The patient has documented type 2 diabetes mellitus."
+            }
+          },
+          {
+            "id": "DOC-001:medication:217",
+            "category": "medication",
+            "name": "Metformin",
+            "assertion": "affirmed",
+            "dosage": "500 mg",
+            "frequency": "twice daily",
+            "evidence": {
+              "start": 217,
+              "end": 246,
+              "quote": "Metformin 500 mg twice daily."
+            }
+          },
+          {
+            "id": "DOC-001:investigation:267",
+            "category": "investigation",
+            "name": "HbA1c laboratory test",
+            "assertion": "affirmed",
+            "dosage": null,
+            "frequency": null,
+            "evidence": {
+              "start": 267,
+              "end": 306,
+              "quote": "An HbA1c laboratory test was performed."
+            }
+          }
+        ]
+      },
+      "reports": {
+        "00000": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00001": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00010": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00011": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00100": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00101": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00110": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00111": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01000": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01001": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01010": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01011": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01100": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01101": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01110": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01111": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10000": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10001": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10010": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10011": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10100": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10101": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10110": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "10111": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11000": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11001": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11010": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11011": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11100": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11101": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11110": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "11111": {
+          "document_id": "DOC-001",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        }
+      }
+    },
+    "DOC-002": {
+      "extraction": {
+        "document_id": "DOC-002",
+        "extractor": "rule-based-v1",
+        "entities": [
+          {
+            "id": "DOC-002:diagnosis:141",
+            "category": "diagnosis",
+            "name": "Type 2 diabetes mellitus",
+            "assertion": "affirmed",
+            "dosage": null,
+            "frequency": null,
+            "evidence": {
+              "start": 141,
+              "end": 185,
+              "quote": "Type 2 diabetes mellitus remains documented."
+            }
+          },
+          {
+            "id": "DOC-002:medication:210",
+            "category": "medication",
+            "name": "Metformin",
+            "assertion": "affirmed",
+            "dosage": null,
+            "frequency": null,
+            "evidence": {
+              "start": 210,
+              "end": 220,
+              "quote": "Metformin."
+            }
+          },
+          {
+            "id": "DOC-002:investigation:241",
+            "category": "investigation",
+            "name": "HbA1c laboratory test",
+            "assertion": "affirmed",
+            "dosage": null,
+            "frequency": null,
+            "evidence": {
+              "start": 241,
+              "end": 280,
+              "quote": "An HbA1c laboratory test was performed."
+            }
+          }
+        ]
+      },
+      "reports": {
+        "00000": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00001": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00010": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00011": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00100": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00101": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00110": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "00111": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [],
+          "status": "no_issues"
+        },
+        "01000": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01001": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01010": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01011": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01100": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01101": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01110": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "01111": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10000": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10001": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10010": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10011": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10100": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10101": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10110": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "10111": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11000": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11001": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11010": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11011": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11100": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11101": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11110": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        },
+        "11111": {
+          "document_id": "DOC-002",
+          "extractor": "rule-based-v1",
+          "issues": [
+            {
+              "id": "DOC-002:medication:210:missing-dosage",
+              "code": "MISSING_DOSAGE",
+              "severity": "warning",
+              "message": "Dosage not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            },
+            {
+              "id": "DOC-002:medication:210:missing-frequency",
+              "code": "MISSING_FREQUENCY",
+              "severity": "warning",
+              "message": "Administration frequency not documented for Metformin.",
+              "related_entity_ids": [
+                "DOC-002:medication:210"
+              ],
+              "evidence": [
+                {
+                  "start": 210,
+                  "end": 220,
+                  "quote": "Metformin."
+                }
+              ]
+            }
+          ],
+          "status": "review_required"
+        }
+      }
+    }
+  }
+}
