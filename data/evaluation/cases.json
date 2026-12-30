@@ -1,0 +1,129 @@
+[
+  {
+    "id": "EVAL-001",
+    "description": "Complete structured clinical note",
+    "source_text": "Medical History:\nThe patient has documented hypertension.\nCurrent Medication:\nAmlodipine 5 mg once daily.\nInvestigations:\nAn ECG was performed.",
+    "expected": [
+      {
+        "category": "diagnosis",
+        "name": "hypertension",
+        "assertion": "affirmed",
+        "quote": "The patient has documented hypertension."
+      },
+      {
+        "category": "medication",
+        "name": "Amlodipine",
+        "assertion": "affirmed",
+        "dosage": "5 mg",
+        "frequency": "once daily",
+        "quote": "Amlodipine 5 mg once daily."
+      },
+      {
+        "category": "investigation",
+        "name": "ECG",
+        "assertion": "affirmed",
+        "quote": "An ECG was performed."
+      }
+    ]
+  },
+  {
+    "id": "EVAL-002",
+    "description": "Negation and missing medication details",
+    "source_text": "Medical History:\nNo evidence of pneumonia.\nCurrent Medication:\nMetformin.\nInvestigations:\nA chest X-ray was performed.",
+    "expected": [
+      {
+        "category": "diagnosis",
+        "name": "pneumonia",
+        "assertion": "negated",
+        "quote": "No evidence of pneumonia."
+      },
+      {
+        "category": "medication",
+        "name": "Metformin",
+        "assertion": "affirmed",
+        "quote": "Metformin."
+      },
+      {
+        "category": "investigation",
+        "name": "chest X-ray",
+        "assertion": "affirmed",
+        "quote": "A chest X-ray was performed."
+      }
+    ]
+  },
+  {
+    "id": "EVAL-003",
+    "description": "Uncertain and historical statements",
+    "source_text": "Medical History:\nPossible pneumonia.\nHistory of hypertension.",
+    "expected": [
+      {
+        "category": "diagnosis",
+        "name": "pneumonia",
+        "assertion": "uncertain",
+        "quote": "Possible pneumonia."
+      },
+      {
+        "category": "diagnosis",
+        "name": "hypertension",
+        "assertion": "historical",
+        "quote": "History of hypertension."
+      }
+    ]
+  },
+  {
+    "id": "EVAL-004",
+    "description": "Clinical terminology outside baseline vocabulary",
+    "source_text": "Medical History:\nAsthma remains documented.\nCurrent Medication:\nSalbutamol.\nInvestigations:\nSpirometry was performed.",
+    "expected": [
+      {
+        "category": "diagnosis",
+        "name": "Asthma",
+        "assertion": "affirmed",
+        "quote": "Asthma remains documented."
+      },
+      {
+        "category": "medication",
+        "name": "Salbutamol",
+        "assertion": "affirmed",
+        "quote": "Salbutamol."
+      },
+      {
+        "category": "investigation",
+        "name": "Spirometry",
+        "assertion": "affirmed",
+        "quote": "Spirometry was performed."
+      }
+    ]
+  },
+  {
+    "id": "EVAL-005",
+    "description": "Alternative clinical section headings",
+    "source_text": "Assessment:\nThe patient has documented hypertension.\nMedications:\nMetformin.\nTests:\nAn ECG was performed.",
+    "expected": [
+      {
+        "category": "diagnosis",
+        "name": "hypertension",
+        "assertion": "affirmed",
+        "quote": "The patient has documented hypertension."
+      },
+      {
+        "category": "medication",
+        "name": "Metformin",
+        "assertion": "affirmed",
+        "quote": "Metformin."
+      },
+      {
+        "category": "investigation",
+        "name": "ECG",
+        "assertion": "affirmed",
+        "quote": "An ECG was performed."
+      }
+    ]
+  },
+  {
+    "id": "EVAL-006",
+    "description": "Administrative note without clinical entities",
+    "source_text": "Administrative note:\nThe document was created for a documentation exercise. No clinical information was recorded.",
+    "expected": []
+  }
+]
