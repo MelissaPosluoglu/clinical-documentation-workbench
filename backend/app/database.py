@@ -27,8 +27,8 @@ def get_database_url() -> URL:
         drivername="postgresql+psycopg",
         username="clinical_admin",
         password=password,
-        host="127.0.0.1",
-        port=5433,
+        host=os.getenv("CLINICAL_DB_HOST", "127.0.0.1"),
+        port=int(os.getenv("CLINICAL_DB_PORT", "5433")),
         database="clinical_workbench",
     )
 
